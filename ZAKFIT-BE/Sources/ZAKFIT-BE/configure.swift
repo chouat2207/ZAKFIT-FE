@@ -14,6 +14,14 @@ func configure(_ app: Application) async throws {
         tlsConfiguration: nil
     ), as: .mysql)
 
+    // CORS pour que l'appli puisse parler a l'API
+    let cors = CORSMiddleware(configuration: .init(
+        allowedOrigin: .all,
+        allowedMethods: [.GET, .POST, .PUT, .DELETE, .OPTIONS],
+        allowedHeaders: [.accept, .authorization, .contentType, .origin]
+    ))
+    app.middleware.use(cors, at: .beginning)
+
     // la cle secrete pour signer les tokens JWT
     let secret = Environment.get("JWT_SECRET") ?? "secret_zakfit_dev"
     await app.jwt.keys.add(hmac: HMACKey(from: secret), digestAlgorithm: .sha256)
