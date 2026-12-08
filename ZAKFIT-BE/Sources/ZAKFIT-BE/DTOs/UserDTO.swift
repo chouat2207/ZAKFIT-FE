@@ -41,3 +41,15 @@ extension User {
         )
     }
 }
+
+// ce que l'appli envoie pour se connecter
+struct ConnexionDTO: Content {
+    var email: String
+    var motDePasse: String
+}
+
+// la reponse apres la connexion
+struct TokenDTO: Content {
+    var token: String
+    var user: UserDTO
+}

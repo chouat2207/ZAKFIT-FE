@@ -1,5 +1,6 @@
 import Fluent
 import FluentMySQLDriver
+import JWT
 import Vapor
 
 func configure(_ app: Application) async throws {
@@ -12,6 +13,10 @@ func configure(_ app: Application) async throws {
         database: Environment.get("DATABASE_NAME") ?? "zakfit",
         tlsConfiguration: nil
     ), as: .mysql)
+
+    // la cle secrete pour signer les tokens JWT
+    let secret = Environment.get("JWT_SECRET") ?? "secret_zakfit_dev"
+    await app.jwt.keys.add(hmac: HMACKey(from: secret), digestAlgorithm: .sha256)
 
     // les migrations
     app.migrations.add(CreateUser())
