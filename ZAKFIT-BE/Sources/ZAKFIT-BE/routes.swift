@@ -5,5 +5,10 @@ func routes(_ app: Application) throws {
         "ZAKFIT API marche !"
     }
 
+    // routes publiques
     try app.register(collection: AuthController())
+
+    // routes protegees par le token JWT
+    let protege = app.grouped(UserPayload.authenticator(), UserPayload.guardMiddleware())
+    try protege.register(collection: ProfilController())
 }

@@ -53,3 +53,15 @@ struct TokenDTO: Content {
     var token: String
     var user: UserDTO
 }
+
+// pour modifier le profil (tout est optionnel)
+struct ModifierProfilDTO: Content {
+    var nom: String?
+    var prenom: String?
+    var email: String?
+    var motDePasse: String?
+    var tailleCm: Int?
+    var poidsKg: Double?
+    var objectifSante: String?
+    var preferenceAlimentaire: String?
+}
