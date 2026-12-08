@@ -23,7 +23,7 @@ func configure(_ app: Application) async throws {
     app.middleware.use(cors, at: .beginning)
 
     // la cle secrete pour signer les tokens JWT
-    let secret = Environment.get("JWT_SECRET") ?? "secret_zakfit_dev"
+    let secret = Environment.get("JWT_SECRET") ?? "cle_secrete_zakfit_pour_le_dev_123456"
     await app.jwt.keys.add(hmac: HMACKey(from: secret), digestAlgorithm: .sha256)
 
     // les migrations
