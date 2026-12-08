@@ -15,4 +15,5 @@ func routes(_ app: Application) throws {
     try protege.register(collection: AlimentController())
     try protege.register(collection: RepasController())
     try protege.register(collection: ObjectifController())
+    try protege.register(collection: TableauDeBordController())
 }
