@@ -1,14 +1,18 @@
 import SwiftUI
-import Foundation
 
 struct ContentView: View {
+    // pour l'instant on garde juste un booleen
+    @State private var estConnecte = false
+
     var body: some View {
-        Text("Hello, world!")
-            .padding()
+        if estConnecte {
+            MainTabView(estConnecte: $estConnecte)
+        } else {
+            ConnexionView(estConnecte: $estConnecte)
+        }
     }
 }
 
 #Preview {
     ContentView()
 }
-
