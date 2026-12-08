@@ -12,4 +12,5 @@ func routes(_ app: Application) throws {
     let protege = app.grouped(UserPayload.authenticator(), UserPayload.guardMiddleware())
     try protege.register(collection: ProfilController())
     try protege.register(collection: ActiviteController())
+    try protege.register(collection: AlimentController())
 }
