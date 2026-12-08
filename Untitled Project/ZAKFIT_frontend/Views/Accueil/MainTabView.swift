@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct MainTabView: View {
-    @Binding var estConnecte: Bool
-
     var body: some View {
         TabView {
             TableauDeBordView()
@@ -20,7 +18,7 @@ struct MainTabView: View {
                     Label("Activités", systemImage: "figure.run")
                 }
 
-            ObjectifsView(estConnecte: $estConnecte)
+            ObjectifsView()
                 .tabItem {
                     Label("Objectifs", systemImage: "target")
                 }
@@ -30,5 +28,6 @@ struct MainTabView: View {
 }
 
 #Preview {
-    MainTabView(estConnecte: .constant(true))
+    MainTabView()
+        .environment(AuthViewModel())
 }

@@ -1,18 +1,18 @@
 import SwiftUI
 
 struct ContentView: View {
-    // pour l'instant on garde juste un booleen
-    @State private var estConnecte = false
+    @Environment(AuthViewModel.self) private var auth
 
     var body: some View {
-        if estConnecte {
-            MainTabView(estConnecte: $estConnecte)
+        if auth.estConnecte {
+            MainTabView()
         } else {
-            ConnexionView(estConnecte: $estConnecte)
+            ConnexionView()
         }
     }
 }
 
 #Preview {
     ContentView()
+        .environment(AuthViewModel())
 }

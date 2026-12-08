@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct InscriptionView: View {
+    @Environment(AuthViewModel.self) private var auth
     @Environment(\.dismiss) private var dismiss
 
     @State private var nom = ""
@@ -8,7 +9,7 @@ struct InscriptionView: View {
     @State private var email = ""
     @State private var motDePasse = ""
     @State private var confirmation = ""
-    @State private var messageErreur = ""
+    @State private var compteCree = false
 
     var body: some View {
         Form {
@@ -25,31 +26,32 @@ struct InscriptionView: View {
                 SecureField("Confirmer le mot de passe", text: $confirmation)
             }
 
-            if !messageErreur.isEmpty {
-                Text(messageErreur)
+            if !auth.messageErreur.isEmpty {
+                Text(auth.messageErreur)
                     .foregroundStyle(.red)
             }
 
             Button("Créer mon compte") {
-                inscrire()
+                Task {
+                    compteCree = await auth.inscription(
+                        nom: nom,
+                        prenom: prenom,
+                        email: email,
+                        motDePasse: motDePasse,
+                        confirmation: confirmation
+                    )
+                }
             }
+            .disabled(auth.chargement)
         }
         .navigationTitle("Inscription")
-    }
-
-    func inscrire() {
-        if nom.isEmpty || prenom.isEmpty {
-            messageErreur = "Remplis ton nom et ton prénom"
-        } else if !email.contains("@") || !email.contains(".") {
-            messageErreur = "Email pas valide"
-        } else if motDePasse.count < 8 {
-            messageErreur = "Le mot de passe doit faire 8 caractères minimum"
-        } else if motDePasse != confirmation {
-            messageErreur = "Les mots de passe ne sont pas pareils"
-        } else {
-            messageErreur = ""
-            // retour a l'ecran de connexion
-            dismiss()
+        .alert("Compte créé !", isPresented: $compteCree) {
+            Button("Se connecter") {
+                // retour a l'ecran de connexion
+                dismiss()
+            }
+        } message: {
+            Text("Tu peux maintenant te connecter.")
         }
     }
 }
@@ -57,5 +59,6 @@ struct InscriptionView: View {
 #Preview {
     NavigationStack {
         InscriptionView()
+            .environment(AuthViewModel())
     }
 }

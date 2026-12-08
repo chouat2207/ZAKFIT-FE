@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ObjectifsView: View {
-    @Binding var estConnecte: Bool
+    @Environment(AuthViewModel.self) private var auth
 
     var body: some View {
         NavigationStack {
@@ -19,7 +19,7 @@ struct ObjectifsView: View {
 
                 Section {
                     Button("Se déconnecter", role: .destructive) {
-                        estConnecte = false
+                        auth.deconnexion()
                     }
                 }
             }
@@ -29,5 +29,6 @@ struct ObjectifsView: View {
 }
 
 #Preview {
-    ObjectifsView(estConnecte: .constant(true))
+    ObjectifsView()
+        .environment(AuthViewModel())
 }

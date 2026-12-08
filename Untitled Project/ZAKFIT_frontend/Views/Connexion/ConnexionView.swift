@@ -1,11 +1,10 @@
 import SwiftUI
 
 struct ConnexionView: View {
-    @Binding var estConnecte: Bool
+    @Environment(AuthViewModel.self) private var auth
 
     @State private var email = ""
     @State private var motDePasse = ""
-    @State private var messageErreur = ""
 
     var body: some View {
         NavigationStack {
@@ -15,6 +14,9 @@ struct ConnexionView: View {
                     .bold()
                     .foregroundStyle(.orange)
 
+                Text("La forme, c'est pas sorcier !")
+                    .foregroundStyle(.secondary)
+
                 TextField("Email", text: $email)
                     .textFieldStyle(.roundedBorder)
                     .textInputAutocapitalization(.never)
@@ -23,17 +25,26 @@ struct ConnexionView: View {
                 SecureField("Mot de passe", text: $motDePasse)
                     .textFieldStyle(.roundedBorder)
 
-                if !messageErreur.isEmpty {
-                    Text(messageErreur)
+                if !auth.messageErreur.isEmpty {
+                    Text(auth.messageErreur)
                         .foregroundStyle(.red)
                         .font(.footnote)
                 }
 
-                Button("Se connecter") {
-                    seConnecter()
+                Button {
+                    Task {
+                        await auth.connexion(email: email, motDePasse: motDePasse)
+                    }
+                } label: {
+                    if auth.chargement {
+                        ProgressView()
+                    } else {
+                        Text("Se connecter")
+                    }
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(.orange)
+                .disabled(auth.chargement)
 
                 NavigationLink("Pas de compte ? S'inscrire") {
                     InscriptionView()
@@ -42,20 +53,9 @@ struct ConnexionView: View {
             .padding()
         }
     }
-
-    func seConnecter() {
-        // verification simple avant d'appeler l'API (plus tard)
-        if !email.contains("@") || !email.contains(".") {
-            messageErreur = "Email pas valide"
-        } else if motDePasse.isEmpty {
-            messageErreur = "Le mot de passe est vide"
-        } else {
-            messageErreur = ""
-            estConnecte = true
-        }
-    }
 }
 
 #Preview {
-    ConnexionView(estConnecte: .constant(false))
+    ConnexionView()
+        .environment(AuthViewModel())
 }
