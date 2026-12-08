@@ -13,4 +13,5 @@ func routes(_ app: Application) throws {
     try protege.register(collection: ProfilController())
     try protege.register(collection: ActiviteController())
     try protege.register(collection: AlimentController())
+    try protege.register(collection: RepasController())
 }
