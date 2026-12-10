@@ -33,7 +33,8 @@ Les dates sont au format ISO 8601 (ex : `2026-12-08T10:00:00Z`).
 
 | Méthode | Route | Détail |
 |---|---|---|
-| GET | `/activites` | filtres : `type`, `dureeMin`, `tri=asc/desc` |
+| GET | `/activites` | filtres : `type`, `dureeMin`, `debut` et `fin` (yyyy-MM-dd, fin incluse), `tri=asc/desc`, `triPar=date/duree/type` |
+| GET | `/activites/historique` | `periode=semaine/mois`, `date` (yyyy-MM-dd, par défaut aujourd'hui) : totaux, détail jour par jour et par semaine |
 | POST | `/activites` | `type` (cardio, musculation, yoga, marche), `dureeMinutes`, `caloriesBrulees` (optionnel, sinon estimation), `date` (optionnel) |
 | DELETE | `/activites/:id` | |
 
