@@ -7,6 +7,29 @@ struct ActivitesView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section("Période") {
+                    Picker("Période", selection: $viewModel.periode) {
+                        ForEach(PeriodeFiltre.allCases, id: \.self) { periode in
+                            Text(periode.titre).tag(periode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+
+                    switch viewModel.periode {
+                    case .semaine, .mois:
+                        SelecteurPeriode(titre: viewModel.titrePeriode) { valeur in
+                            viewModel.changerPeriode(de: valeur)
+                        }
+                    case .dates:
+                        DatePicker("Du", selection: $viewModel.debutPerso, in: ...viewModel.finPerso, displayedComponents: .date)
+                        DatePicker("Au", selection: $viewModel.finPerso, in: viewModel.debutPerso..., displayedComponents: .date)
+                    case .tout:
+                        EmptyView()
+                    }
+                }
+
                 Section("Filtres") {
                     Picker("Type", selection: $viewModel.filtreType) {
                         Text("Tous").tag(TypeActivite?.none)
@@ -15,7 +38,12 @@ struct ActivitesView: View {
                         }
                     }
                     Stepper("Durée min : \(viewModel.dureeMin) min", value: $viewModel.dureeMin, in: 0...180, step: 15)
-                    Toggle("Plus anciennes d'abord", isOn: $viewModel.triCroissant)
+                    Picker("Trier par", selection: $viewModel.triPar) {
+                        ForEach(TriActivite.allCases, id: \.self) { tri in
+                            Text(tri.titre).tag(tri)
+                        }
+                    }
+                    Toggle("Ordre croissant", isOn: $viewModel.triCroissant)
                 }
 
                 if !viewModel.messageErreur.isEmpty {
@@ -23,9 +51,9 @@ struct ActivitesView: View {
                         .foregroundStyle(.red)
                 }
 
-                Section("Historique") {
+                Section {
                     if viewModel.activites.isEmpty {
-                        Text("Aucune activité pour le moment")
+                        Text(viewModel.periode == .tout ? "Aucune activité pour le moment" : "Aucune activité sur cette période")
                             .foregroundStyle(.secondary)
                     }
                     ForEach(viewModel.activites) { activite in
@@ -37,26 +65,87 @@ struct ActivitesView: View {
                             Task { await viewModel.supprimer(activite) }
                         }
                     }
+                } header: {
+                    Text("Historique")
+                } footer: {
+                    if !viewModel.activites.isEmpty {
+                        Text("Glisse une séance vers la gauche pour la supprimer.")
+                    }
                 }
             }
             .navigationTitle("Mes activités")
             .toolbar {
-                Button {
-                    afficherAjout = true
-                } label: {
-                    Image(systemName: "plus")
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink {
+                        HistoriqueView()
+                    } label: {
+                        Label("Historique", systemImage: "calendar")
+                    }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        afficherAjout = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
                 }
             }
             .sheet(isPresented: $afficherAjout) {
                 AjoutActiviteView(viewModel: viewModel)
             }
-            .task(id: "\(String(describing: viewModel.filtreType))-\(viewModel.dureeMin)-\(viewModel.triCroissant)") {
+            .task(id: viewModel.cleFiltres) {
                 await viewModel.charger()
             }
             .refreshable {
                 await viewModel.charger()
             }
         }
+    }
+}
+
+struct SelecteurPeriode: View {
+    var titre: String
+    var changer: (Int) -> Void
+
+    var body: some View {
+        HStack {
+            Button {
+                changer(-1)
+            } label: {
+                Image(systemName: "chevron.left")
+                    .padding(8)
+            }
+            Spacer()
+            Text(titre)
+                .font(.headline)
+            Spacer()
+            Button {
+                changer(1)
+            } label: {
+                Image(systemName: "chevron.right")
+                    .padding(8)
+            }
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
+struct ChiffreCle: View {
+    var valeur: String
+    var legende: String
+    var couleur: Color = .primary
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(valeur)
+                .font(.title3)
+                .bold()
+                .foregroundStyle(couleur)
+            Text(legende)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -68,25 +157,29 @@ struct ActiviteRow: View {
     }
 
     var body: some View {
-        HStack {
+        HStack(spacing: 12) {
             Image(systemName: type?.icone ?? "figure.mixed.cardio")
-                .foregroundStyle(.orange)
-                .frame(width: 30)
-            VStack(alignment: .leading) {
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 38, height: 38)
+                .background(type?.couleur ?? .gray, in: RoundedRectangle(cornerRadius: 9))
+            VStack(alignment: .leading, spacing: 2) {
                 Text(type?.titre ?? activite.type)
-                    .bold()
-                Text(activite.date.formatted(date: .abbreviated, time: .shortened))
-                    .font(.caption)
+                    .font(.headline)
+                Text(activite.date.formatted(.dateTime.day().month(.abbreviated).hour().minute()))
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            VStack(alignment: .trailing) {
+            VStack(alignment: .trailing, spacing: 2) {
                 Text("\(activite.dureeMinutes) min")
-                Text("\(activite.caloriesBrulees) kcal")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.headline)
+                Label("\(activite.caloriesBrulees) kcal", systemImage: "flame")
+                    .font(.subheadline)
+                    .foregroundStyle(.green)
             }
         }
+        .padding(.vertical, 2)
     }
 }
 

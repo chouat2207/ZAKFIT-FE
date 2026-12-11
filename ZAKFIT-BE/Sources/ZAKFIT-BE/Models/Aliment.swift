@@ -1,7 +1,6 @@
 import Fluent
 import Vapor
 
-// un aliment avec ses valeurs pour 100 g
 final class Aliment: Model, Content, @unchecked Sendable {
     static let schema = "aliments"
 

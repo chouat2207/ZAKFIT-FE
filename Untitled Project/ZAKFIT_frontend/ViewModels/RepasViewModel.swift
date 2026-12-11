@@ -1,7 +1,6 @@
 import Foundation
 import Observation
 
-// un aliment choisi avec sa quantite (avant d'envoyer le repas)
 struct AlimentChoisi: Identifiable {
     var id = UUID()
     var aliment: Aliment

@@ -1,6 +1,5 @@
 import Vapor
 
-// ce que l'appli envoie pour s'inscrire
 struct InscriptionDTO: Content, Validatable {
     var nom: String
     var prenom: String
@@ -15,7 +14,6 @@ struct InscriptionDTO: Content, Validatable {
     }
 }
 
-// ce que l'API renvoie (sans le mot de passe)
 struct UserDTO: Content {
     var id: UUID?
     var nom: String
@@ -42,19 +40,16 @@ extension User {
     }
 }
 
-// ce que l'appli envoie pour se connecter
 struct ConnexionDTO: Content {
     var email: String
     var motDePasse: String
 }
 
-// la reponse apres la connexion
 struct TokenDTO: Content {
     var token: String
     var user: UserDTO
 }
 
-// pour modifier le profil (tout est optionnel)
 struct ModifierProfilDTO: Content {
     var nom: String?
     var prenom: String?

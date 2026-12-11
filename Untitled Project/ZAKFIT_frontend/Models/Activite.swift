@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 struct Activite: Codable, Identifiable {
     var id: UUID?
@@ -15,7 +16,6 @@ struct CreerActiviteRequete: Codable {
     var date: Date
 }
 
-// les types d'activite du cahier des charges
 enum TypeActivite: String, CaseIterable {
     case cardio
     case musculation
@@ -39,4 +39,32 @@ enum TypeActivite: String, CaseIterable {
         case .marche: return "figure.walk"
         }
     }
+
+    var couleur: Color {
+        switch self {
+        case .cardio: return .red
+        case .musculation: return .indigo
+        case .yoga: return .green
+        case .marche: return .orange
+        }
+    }
+}
+
+struct HistoriqueActivites: Codable {
+    var periode: String
+    var debut: Date
+    var fin: Date
+    var nombreSeances: Int
+    var totalMinutes: Int
+    var totalCalories: Int
+    var jours: [JourActivites]
+}
+
+struct JourActivites: Codable, Identifiable {
+    var jour: Date
+    var minutes: Int
+    var calories: Int
+    var activites: [Activite]
+
+    var id: Date { jour }
 }

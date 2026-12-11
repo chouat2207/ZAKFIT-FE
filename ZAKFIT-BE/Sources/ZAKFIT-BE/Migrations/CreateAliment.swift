@@ -17,7 +17,6 @@ struct CreateAliment: AsyncMigration {
     }
 }
 
-// quelques aliments de base (valeurs pour 100 g)
 struct AjouterAlimentsDeBase: AsyncMigration {
     func prepare(on database: any Database) async throws {
         let aliments = [

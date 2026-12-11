@@ -7,13 +7,11 @@ struct TableauDeBordController: RouteCollection {
         routes.get("tableau-de-bord", use: voir)
     }
 
-    // une ligne du resultat SQL
     struct LigneJour: Decodable {
         var jour: String
         var total: Double?
     }
 
-    // GET /tableau-de-bord
     @Sendable
     func voir(req: Request) async throws -> TableauDeBordDTO {
         let userId = try req.userId()
@@ -24,7 +22,6 @@ struct TableauDeBordController: RouteCollection {
         let demain = calendrier.date(byAdding: .day, value: 1, to: aujourdhui)!
         let ilYa7Jours = calendrier.date(byAdding: .day, value: -6, to: aujourdhui)!
 
-        // les repas d'aujourd'hui
         let repas = try await Repas.query(on: req.db)
             .filter(\.$user.$id == userId)
             .filter(\.$date >= aujourdhui)
@@ -36,7 +33,6 @@ struct TableauDeBordController: RouteCollection {
             nutrition.ajouter(r.toDTO().total)
         }
 
-        // les activites de la semaine
         let activitesSemaine = try await Activite.query(on: req.db)
             .filter(\.$user.$id == userId)
             .filter(\.$date >= ilYa7Jours)
@@ -46,7 +42,6 @@ struct TableauDeBordController: RouteCollection {
             .reduce(0) { $0 + $1.caloriesBrulees }
         let minutesSemaine = activitesSemaine.reduce(0) { $0 + $1.dureeMinutes }
 
-        // requetes SQL en dur pour le graphique des 7 derniers jours
         guard let sql = req.db as? any SQLDatabase else {
             throw Abort(.internalServerError)
         }
@@ -79,7 +74,6 @@ struct TableauDeBordController: RouteCollection {
             ))
         }
 
-        // petits messages de motivation
         var messages: [String] = []
         let reste = Double(objectif.caloriesJour) - nutrition.calories
         if reste < 0 {

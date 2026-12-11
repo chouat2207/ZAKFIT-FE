@@ -18,7 +18,6 @@ class TableauDeBordViewModel {
         }
     }
 
-    // pourcentage de l'objectif de calories (entre 0 et 1)
     var progressionCalories: Double {
         guard let d = donnees, d.objectif.caloriesJour > 0 else { return 0 }
         return min(d.caloriesConsommeesAujourdhui / Double(d.objectif.caloriesJour), 1)

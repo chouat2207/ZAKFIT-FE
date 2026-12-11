@@ -24,7 +24,6 @@ extension Objectif {
         )
     }
 
-    // recupere les objectifs ou les cree avec les valeurs par defaut
     static func pour(userId: UUID, on db: any Database) async throws -> Objectif {
         if let objectif = try await Objectif.query(on: db).filter(\.$user.$id == userId).first() {
             return objectif

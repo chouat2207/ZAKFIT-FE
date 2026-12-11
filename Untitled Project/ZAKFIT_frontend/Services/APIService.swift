@@ -1,6 +1,5 @@
 import Foundation
 
-// les erreurs possibles avec l'API
 enum APIErreur: LocalizedError {
     case urlInvalide
     case serveur(String)
@@ -15,21 +14,17 @@ enum APIErreur: LocalizedError {
     }
 }
 
-// le message d'erreur renvoye par Vapor
 struct ReponseErreur: Codable {
     var reason: String
 }
 
-// sert a envoyer une requete sans body
 struct Vide: Codable {}
 
 class APIService {
     static let shared = APIService()
 
-    // adresse du backend en local
     let baseURL = "http://localhost:8080"
 
-    // le token JWT est garde sur le telephone
     var token: String? {
         get { UserDefaults.standard.string(forKey: "token") }
         set { UserDefaults.standard.set(newValue, forKey: "token") }
@@ -47,7 +42,6 @@ class APIService {
         return d
     }()
 
-    // fonction generale pour appeler l'API
     func requete<Reponse: Decodable, Body: Encodable>(
         _ chemin: String,
         methode: String = "GET",
@@ -81,7 +75,6 @@ class APIService {
         return try decoder.decode(Reponse.self, from: data)
     }
 
-    // pour les requetes qui ne renvoient rien (DELETE)
     func requeteSansReponse(_ chemin: String, methode: String) async throws {
         guard let url = URL(string: baseURL + chemin) else {
             throw APIErreur.urlInvalide

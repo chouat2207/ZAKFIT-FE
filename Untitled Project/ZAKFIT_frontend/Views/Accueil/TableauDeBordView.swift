@@ -82,7 +82,6 @@ struct TableauDeBordView: View {
     }
 }
 
-// petite case pour un macronutriment
 struct MacroView: View {
     var nom: String
     var valeur: Double

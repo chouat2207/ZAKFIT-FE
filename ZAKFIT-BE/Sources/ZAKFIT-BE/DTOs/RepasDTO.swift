@@ -11,7 +11,6 @@ struct CreerRepasDTO: Content {
     var aliments: [LigneRepasDTO]
 }
 
-// les valeurs nutritionnelles
 struct NutritionDTO: Content {
     var calories: Double = 0
     var proteines: Double = 0
@@ -46,7 +45,6 @@ struct JourneeRepasDTO: Content {
 }
 
 extension Repas {
-    // calcule les valeurs du repas (les lignes et les aliments doivent etre charges)
     func toDTO() -> RepasDTO {
         var total = NutritionDTO()
         var aliments: [AlimentDuRepasDTO] = []

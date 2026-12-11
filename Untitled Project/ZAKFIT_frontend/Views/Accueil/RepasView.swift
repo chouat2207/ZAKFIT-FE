@@ -11,12 +11,22 @@ struct RepasView: View {
 
                 if let total = viewModel.journee?.total {
                     Section("Total de la journée") {
-                        Text("\(Int(total.calories)) kcal")
-                            .font(.title2)
-                            .bold()
-                            .foregroundStyle(.orange)
-                        Text("Protéines \(Int(total.proteines)) g · Glucides \(Int(total.glucides)) g · Lipides \(Int(total.lipides)) g")
-                            .font(.footnote)
+                        VStack(alignment: .leading, spacing: 12) {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Text("\(Int(total.calories))")
+                                    .font(.largeTitle)
+                                    .bold()
+                                    .foregroundStyle(.orange)
+                                Text("kcal")
+                                    .foregroundStyle(.secondary)
+                            }
+                            HStack {
+                                MacroTotal(nom: "Protéines", valeur: total.proteines, couleur: .pink)
+                                MacroTotal(nom: "Glucides", valeur: total.glucides, couleur: .blue)
+                                MacroTotal(nom: "Lipides", valeur: total.lipides, couleur: .yellow)
+                            }
+                        }
+                        .padding(.vertical, 4)
                     }
                 }
 
@@ -26,8 +36,8 @@ struct RepasView: View {
                 }
 
                 ForEach(TypeRepas.allCases, id: \.self) { type in
-                    Section(type.titre) {
-                        let liste = viewModel.repas(du: type)
+                    let liste = viewModel.repas(du: type)
+                    Section {
                         if liste.isEmpty {
                             Text("Aucun repas")
                                 .foregroundStyle(.secondary)
@@ -39,6 +49,14 @@ struct RepasView: View {
                                         Task { await viewModel.supprimer(repas) }
                                     }
                                 }
+                        }
+                    } header: {
+                        HStack {
+                            Text(type.titre)
+                            Spacer()
+                            if !liste.isEmpty {
+                                Text("\(Int(liste.reduce(0.0) { $0 + $1.total.calories })) kcal")
+                            }
                         }
                     }
                 }
@@ -64,24 +82,44 @@ struct RepasView: View {
     }
 }
 
+struct MacroTotal: View {
+    var nom: String
+    var valeur: Double
+    var couleur: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(nom)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Text("\(Int(valeur)) g")
+                .font(.headline)
+            Capsule()
+                .fill(couleur)
+                .frame(height: 4)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct RepasRow: View {
     var repas: Repas
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: 8) {
             ForEach(repas.aliments, id: \.nom) { aliment in
                 HStack {
                     Text(aliment.nom)
+                    Spacer()
                     Text("\(Int(aliment.quantite)) g")
                         .foregroundStyle(.secondary)
-                    Spacer()
                     Text("\(Int(aliment.nutrition.calories)) kcal")
-                        .font(.caption)
+                        .foregroundStyle(.orange)
+                        .frame(minWidth: 70, alignment: .trailing)
                 }
             }
-            Text("Total : \(Int(repas.total.calories)) kcal")
-                .bold()
         }
+        .padding(.vertical, 2)
     }
 }
 
@@ -98,52 +136,106 @@ struct AjoutRepasView: View {
         choisis.reduce(0) { $0 + $1.calories }
     }
 
+
+    func choisir(_ aliment: Aliment) {
+        choisis.append(AlimentChoisi(aliment: aliment, quantite: 100))
+    }
+
     var body: some View {
         NavigationStack {
             Form {
-                Picker("Type de repas", selection: $type) {
-                    ForEach(TypeRepas.allCases, id: \.self) { type in
-                        Text(type.titre).tag(type)
+                Section("Type de repas") {
+                    Picker("Type de repas", selection: $type) {
+                        ForEach(TypeRepas.allCases, id: \.self) { type in
+                            Text(type.titreCourt).tag(type)
+                        }
                     }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
                 }
 
-                Section("Aliments choisis (\(Int(totalCalories)) kcal)") {
+                Section("Aliments choisis") {
                     if choisis.isEmpty {
-                        Text("Choisis des aliments plus bas")
+                        Text("Cherche un aliment plus bas et appuie sur +")
                             .foregroundStyle(.secondary)
                     }
                     ForEach($choisis) { $choisi in
-                        HStack {
-                            Text(choisi.aliment.nom)
-                            Spacer()
-                            TextField("g", value: $choisi.quantite, format: .number)
-                                .keyboardType(.decimalPad)
-                                .multilineTextAlignment(.trailing)
-                                .frame(width: 60)
-                            Text("g")
-                        }
-                    }
-                    .onDelete { choisis.remove(atOffsets: $0) }
-                }
-
-                Section("Chercher un aliment") {
-                    TextField("Ex : poulet", text: $recherche)
-                    ForEach(viewModel.aliments) { aliment in
-                        Button {
-                            choisis.append(AlimentChoisi(aliment: aliment, quantite: 100))
-                        } label: {
-                            HStack {
-                                Text(aliment.nom)
-                                Spacer()
-                                Text("\(Int(aliment.calories)) kcal / 100 g")
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(choisi.aliment.nom)
+                                Text("\(Int(choisi.aliment.calories)) kcal / 100 g")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
+                            Spacer()
+                            HStack(spacing: 2) {
+                                TextField("0", value: $choisi.quantite, format: .number)
+                                    .keyboardType(.decimalPad)
+                                    .multilineTextAlignment(.trailing)
+                                    .frame(width: 44)
+                                Text("g")
+                            }
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 8))
+                            Text("\(Int(choisi.calories)) kcal")
+                                .foregroundStyle(.orange)
+                                .bold()
+                                .frame(minWidth: 70, alignment: .trailing)
                         }
                     }
-                    Button("Aliment introuvable ? En créer un") {
+                    .onDelete { choisis.remove(atOffsets: $0) }
+
+                    if !choisis.isEmpty {
+                        HStack {
+                            Text("Total")
+                                .bold()
+                            Spacer()
+                            Text("\(Int(totalCalories)) kcal")
+                                .font(.title3)
+                                .bold()
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+
+                Section {
+                    HStack {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(.secondary)
+                        TextField("Chercher un aliment (ex : poulet)", text: $recherche)
+                            .autocorrectionDisabled()
+                    }
+
+                    ForEach(viewModel.aliments) { aliment in
+                        Button {
+                            choisir(aliment)
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(aliment.nom)
+                                        .foregroundStyle(.primary)
+                                    Text("\(Int(aliment.calories)) kcal · P \(aliment.proteines.formatted()) · G \(aliment.glucides.formatted()) · L \(aliment.lipides.formatted()) g")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "plus.circle.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(Color.accentColor)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Chercher un aliment")
+                } footer: {
+                    Button("Aliment introuvable ? Créer un aliment") {
                         afficherNouvelAliment = true
                     }
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 8)
                 }
 
                 if !viewModel.messageErreur.isEmpty {
@@ -152,6 +244,7 @@ struct AjoutRepasView: View {
                 }
             }
             .navigationTitle("Nouveau repas")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Annuler") { dismiss() }
@@ -163,6 +256,8 @@ struct AjoutRepasView: View {
                             if ok { dismiss() }
                         }
                     }
+                    .bold()
+                    .disabled(choisis.isEmpty)
                 }
             }
             .task(id: recherche) {
@@ -170,7 +265,7 @@ struct AjoutRepasView: View {
             }
             .sheet(isPresented: $afficherNouvelAliment) {
                 NouvelAlimentView(viewModel: viewModel) { aliment in
-                    choisis.append(AlimentChoisi(aliment: aliment, quantite: 100))
+                    choisir(aliment)
                 }
             }
         }

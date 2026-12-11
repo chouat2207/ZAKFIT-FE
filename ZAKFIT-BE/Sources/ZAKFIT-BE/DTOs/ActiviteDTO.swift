@@ -20,7 +20,6 @@ extension Activite {
         ActiviteDTO(id: id, type: type, dureeMinutes: dureeMinutes, caloriesBrulees: caloriesBrulees, date: date)
     }
 
-    // estimation simple des calories par minute selon le type
     static func estimerCalories(type: String, dureeMinutes: Int) -> Int {
         let parMinute: Double
         switch type.lowercased() {
@@ -34,7 +33,6 @@ extension Activite {
     }
 }
 
-// historique d'une semaine ou d'un mois
 struct HistoriqueActivitesDTO: Content {
     var periode: String
     var debut: Date
@@ -43,7 +41,6 @@ struct HistoriqueActivitesDTO: Content {
     var totalMinutes: Int
     var totalCalories: Int
     var jours: [JourActivitesDTO]
-    var semaines: [SemaineActivitesDTO]
 }
 
 struct JourActivitesDTO: Content {
@@ -51,17 +48,4 @@ struct JourActivitesDTO: Content {
     var minutes: Int
     var calories: Int
     var activites: [ActiviteDTO]
-}
-
-struct SemaineActivitesDTO: Content {
-    var debut: Date
-    var nombreSeances = 0
-    var minutes = 0
-    var calories = 0
-
-    mutating func ajouter(_ jour: JourActivitesDTO) {
-        nombreSeances += jour.activites.count
-        minutes += jour.minutes
-        calories += jour.calories
-    }
 }

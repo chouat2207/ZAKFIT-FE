@@ -8,14 +8,12 @@ struct AuthController: RouteCollection {
         auth.post("connexion", use: connexion)
     }
 
-    // POST /auth/inscription
     @Sendable
     func inscription(req: Request) async throws -> UserDTO {
         try InscriptionDTO.validate(content: req)
         let data = try req.content.decode(InscriptionDTO.self)
         let email = data.email.lowercased()
 
-        // verifier que l'email n'existe pas deja
         let existe = try await User.query(on: req.db)
             .filter(\.$email == email)
             .first()
@@ -23,14 +21,12 @@ struct AuthController: RouteCollection {
             throw Abort(.conflict, reason: "Cet email est deja utilise")
         }
 
-        // on hache le mot de passe avec bcrypt
         let hash = try Bcrypt.hash(data.motDePasse)
         let user = User(nom: data.nom, prenom: data.prenom, email: email, motDePasse: hash)
         try await user.save(on: req.db)
         return user.toDTO()
     }
 
-    // POST /auth/connexion
     @Sendable
     func connexion(req: Request) async throws -> TokenDTO {
         let data = try req.content.decode(ConnexionDTO.self)

@@ -8,7 +8,6 @@ class AuthViewModel {
     var messageErreur = ""
     var chargement = false
 
-    // verification simple de l'email
     func emailValide(_ email: String) -> Bool {
         email.contains("@") && email.contains(".")
     }
@@ -40,7 +39,6 @@ class AuthViewModel {
         chargement = false
     }
 
-    // renvoie true si le compte est cree
     func inscription(nom: String, prenom: String, email: String, motDePasse: String, confirmation: String) async -> Bool {
         messageErreur = ""
         if nom.isEmpty || prenom.isEmpty {
@@ -76,7 +74,6 @@ class AuthViewModel {
     }
 
     func deconnexion() {
-        // on supprime juste le token du telephone
         APIService.shared.token = nil
         user = nil
         estConnecte = false

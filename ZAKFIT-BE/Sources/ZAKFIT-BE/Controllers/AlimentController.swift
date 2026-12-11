@@ -8,7 +8,6 @@ struct AlimentController: RouteCollection {
         aliments.post(use: creer)
     }
 
-    // GET /aliments?recherche=pou
     @Sendable
     func liste(req: Request) async throws -> [Aliment] {
         let query = Aliment.query(on: req.db).sort(\.$nom)
@@ -18,7 +17,6 @@ struct AlimentController: RouteCollection {
         return try await query.all()
     }
 
-    // POST /aliments (aliment personnalise)
     @Sendable
     func creer(req: Request) async throws -> Aliment {
         let aliment = try req.content.decode(Aliment.self)

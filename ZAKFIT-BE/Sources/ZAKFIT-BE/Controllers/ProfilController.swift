@@ -8,7 +8,6 @@ struct ProfilController: RouteCollection {
         profil.put(use: modifier)
     }
 
-    // GET /profil
     @Sendable
     func voir(req: Request) async throws -> UserDTO {
         guard let user = try await User.find(try req.userId(), on: req.db) else {
@@ -17,7 +16,6 @@ struct ProfilController: RouteCollection {
         return user.toDTO()
     }
 
-    // PUT /profil
     @Sendable
     func modifier(req: Request) async throws -> UserDTO {
         guard let user = try await User.find(try req.userId(), on: req.db) else {

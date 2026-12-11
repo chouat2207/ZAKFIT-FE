@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct MainTabView: View {
+    @Environment(AuthViewModel.self) private var auth
     var body: some View {
         TabView {
             TableauDeBordView()

@@ -10,7 +10,6 @@ final class Activite: Model, @unchecked Sendable {
     @Parent(key: "user_id")
     var user: User
 
-    // cardio, musculation, yoga, marche
     @Field(key: "type")
     var type: String
 

@@ -88,7 +88,6 @@ class ObjectifsViewModel {
         }
     }
 
-    // calcul automatique simple : on enleve 500 kcal pour perdre du poids, on ajoute 300 pour la masse
     func calculerCalories() {
         var base = 2000
         if let p = Double(poids.replacingOccurrences(of: ",", with: ".")) {

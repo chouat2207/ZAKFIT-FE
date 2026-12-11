@@ -8,13 +8,11 @@ struct ObjectifController: RouteCollection {
         objectifs.put(use: modifier)
     }
 
-    // GET /objectifs
     @Sendable
     func voir(req: Request) async throws -> ObjectifDTO {
         try await Objectif.pour(userId: try req.userId(), on: req.db).toDTO()
     }
 
-    // PUT /objectifs
     @Sendable
     func modifier(req: Request) async throws -> ObjectifDTO {
         let data = try req.content.decode(ObjectifDTO.self)

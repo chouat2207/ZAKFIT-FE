@@ -1,7 +1,6 @@
 import Fluent
 import Vapor
 
-// les objectifs d'un utilisateur (un seul par utilisateur)
 final class Objectif: Model, @unchecked Sendable {
     static let schema = "objectifs"
 
@@ -34,7 +33,6 @@ final class Objectif: Model, @unchecked Sendable {
 
     init() {}
 
-    // valeurs par defaut
     init(userId: UUID) {
         self.$user.id = userId
         self.poidsCible = nil

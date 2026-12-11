@@ -9,7 +9,6 @@ struct RepasController: RouteCollection {
         repas.delete(":id", use: supprimer)
     }
 
-    // GET /repas?date=2026-12-08  (par defaut aujourd'hui)
     @Sendable
     func liste(req: Request) async throws -> JourneeRepasDTO {
         let userId = try req.userId()
@@ -46,7 +45,6 @@ struct RepasController: RouteCollection {
         return JourneeRepasDTO(repas: liste, total: total)
     }
 
-    // POST /repas
     @Sendable
     func creer(req: Request) async throws -> RepasDTO {
         let data = try req.content.decode(CreerRepasDTO.self)
@@ -68,7 +66,6 @@ struct RepasController: RouteCollection {
             try await repasAliment.save(on: req.db)
         }
 
-        // on recharge le repas avec ses aliments pour calculer le total
         guard let complet = try await Repas.query(on: req.db)
             .filter(\.$id == repas.requireID())
             .with(\.$lignes, { $0.with(\.$aliment) })
@@ -79,7 +76,6 @@ struct RepasController: RouteCollection {
         return complet.toDTO()
     }
 
-    // DELETE /repas/:id
     @Sendable
     func supprimer(req: Request) async throws -> HTTPStatus {
         let userId = try req.userId()

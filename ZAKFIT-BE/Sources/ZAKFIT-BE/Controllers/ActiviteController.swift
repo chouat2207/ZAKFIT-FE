@@ -10,8 +10,6 @@ struct ActiviteController: RouteCollection {
         activites.delete(":id", use: supprimer)
     }
 
-    // GET /activites?type=cardio&dureeMin=30&debut=2026-12-01&fin=2026-12-07&tri=asc&triPar=date
-    // debut et fin sont au format yyyy-MM-dd, la date de fin est incluse
     @Sendable
     func liste(req: Request) async throws -> [ActiviteDTO] {
         let userId = try req.userId()
@@ -27,7 +25,6 @@ struct ActiviteController: RouteCollection {
             query.filter(\.$date >= debut)
         }
         if let fin = try req.dateDuJour("fin") {
-            // on prend toute la journee de fin
             let lendemain = Calendrier.semaine.date(byAdding: .day, value: 1, to: fin)!
             query.filter(\.$date < lendemain)
         }
@@ -46,8 +43,7 @@ struct ActiviteController: RouteCollection {
         return try await query.all().map { $0.toDTO() }
     }
 
-    // GET /activites/historique?periode=semaine&date=2026-12-10
-    // renvoie le resume de la semaine (ou du mois) qui contient la date, jour par jour
+
     @Sendable
     func historique(req: Request) async throws -> HistoriqueActivitesDTO {
         let userId = try req.userId()
@@ -72,7 +68,6 @@ struct ActiviteController: RouteCollection {
             .sort(\.$date)
             .all()
 
-        // un element par jour de la periode, meme s'il n'y a pas d'activite
         var jours: [JourActivitesDTO] = []
         var jour = intervalle.start
         while jour < intervalle.end {
@@ -87,19 +82,6 @@ struct ActiviteController: RouteCollection {
             jour = lendemain
         }
 
-        // regroupement par semaine (utile pour la vue du mois)
-        var semaines: [SemaineActivitesDTO] = []
-        for j in jours {
-            let debutSemaine = calendrier.dateInterval(of: .weekOfYear, for: j.jour)!.start
-            if let i = semaines.firstIndex(where: { $0.debut == debutSemaine }) {
-                semaines[i].ajouter(j)
-            } else {
-                var semaine = SemaineActivitesDTO(debut: debutSemaine)
-                semaine.ajouter(j)
-                semaines.append(semaine)
-            }
-        }
-
         return HistoriqueActivitesDTO(
             periode: periode,
             debut: intervalle.start,
@@ -107,12 +89,10 @@ struct ActiviteController: RouteCollection {
             nombreSeances: activites.count,
             totalMinutes: activites.reduce(0) { $0 + $1.dureeMinutes },
             totalCalories: activites.reduce(0) { $0 + $1.caloriesBrulees },
-            jours: jours,
-            semaines: semaines
+            jours: jours
         )
     }
 
-    // POST /activites
     @Sendable
     func creer(req: Request) async throws -> ActiviteDTO {
         let data = try req.content.decode(CreerActiviteDTO.self)
@@ -120,7 +100,6 @@ struct ActiviteController: RouteCollection {
             throw Abort(.badRequest, reason: "La duree doit etre entre 1 et 600 minutes")
         }
 
-        // si pas de calories, on fait une estimation
         let calories = data.caloriesBrulees ?? Activite.estimerCalories(type: data.type, dureeMinutes: data.dureeMinutes)
 
         let activite = Activite(
@@ -134,7 +113,6 @@ struct ActiviteController: RouteCollection {
         return activite.toDTO()
     }
 
-    // DELETE /activites/:id
     @Sendable
     func supprimer(req: Request) async throws -> HTTPStatus {
         let userId = try req.userId()

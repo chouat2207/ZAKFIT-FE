@@ -60,4 +60,8 @@ enum TypeRepas: String, CaseIterable {
         case .collation: return "Collation"
         }
     }
+
+    var titreCourt: String {
+        self == .petitDejeuner ? "Petit-déj." : titre
+    }
 }
