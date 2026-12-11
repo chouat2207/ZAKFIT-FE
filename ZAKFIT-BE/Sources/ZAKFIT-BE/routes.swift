@@ -9,7 +9,7 @@ func routes(_ app: Application) throws {
     try app.register(collection: AuthController())
 
     // routes protegees par le token JWT
-    let protege = app.grouped(UserPayload.authenticator(), UserPayload.guardMiddleware())
+    let protege = app.grouped(UserPayload.authenticator(), UserPayload.guardMiddleware(), VerifierUtilisateurMiddleware())
     try protege.register(collection: ProfilController())
     try protege.register(collection: ActiviteController())
     try protege.register(collection: AlimentController())

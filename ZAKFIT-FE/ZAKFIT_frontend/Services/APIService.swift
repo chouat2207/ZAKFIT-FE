@@ -20,6 +20,11 @@ struct ReponseErreur: Codable {
 
 struct Vide: Codable {}
 
+extension Notification.Name {
+    // envoye quand le token n'est plus valable
+    static let deconnexion = Notification.Name("deconnexion")
+}
+
 class APIService {
     static let shared = APIService()
 
@@ -65,6 +70,7 @@ class APIService {
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
 
         if code == 401 {
+            seDeconnecter()
             throw APIErreur.pasConnecte
         }
         if code >= 400 {
@@ -86,8 +92,20 @@ class APIService {
         }
         let (_, response) = try await URLSession.shared.data(for: request)
         let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        if code == 401 {
+            seDeconnecter()
+            throw APIErreur.pasConnecte
+        }
         if code >= 400 {
             throw APIErreur.serveur("Erreur \(code)")
+        }
+    }
+
+    // on oublie le token et on retourne a l'ecran de connexion
+    func seDeconnecter() {
+        token = nil
+        Task { @MainActor in
+            NotificationCenter.default.post(name: .deconnexion, object: nil)
         }
     }
 }
